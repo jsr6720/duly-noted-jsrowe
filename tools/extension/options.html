@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Duly Noted settings</title>
+  <style>
+    body { font: 14px/1.5 -apple-system, system-ui, sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; }
+    label { display: block; font-weight: 600; margin-top: 14px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+    .hint { font-size: 12px; opacity: .7; }
+    button { margin-top: 18px; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h2>Duly Noted</h2>
+  <label for="token">GitHub token</label>
+  <input id="token" type="password" autocomplete="off">
+  <div class="hint">Fine-grained token: repository access <b>only</b> duly-noted-jsrowe, permission <b>Contents: Read and write</b>.
+    Stored in this browser's extension storage only.</div>
+  <label for="repo">Repo</label>
+  <input id="repo">
+  <label for="branch">Branch</label>
+  <input id="branch">
+  <button id="save">Save</button> <span id="msg"></span>
+  <script src="options.js"></script>
+</body>
+</html>
