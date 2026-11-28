@@ -62,5 +62,6 @@
   const gh = new URL(`https://github.com/${REPO}/new/main/content/noted`);
   gh.searchParams.set('filename', `${day}-${slug || 'note'}.md`);
   gh.searchParams.set('value', lines.join('\n'));
-  window.open(gh.href, '_blank');
+  // Popup blockers may eat window.open after prompt(); fall back to this tab.
+  if (!window.open(gh.href, '_blank')) location.href = gh.href;
 })();
