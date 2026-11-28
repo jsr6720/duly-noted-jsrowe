@@ -5,6 +5,10 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
+    paths-ignore:
+      - 'content/noted/**'  # new notes accrue quietly; they ship on the weekly run
+  schedule:
+    - cron: '0 13 * * 0'  # Sundays 13:00 UTC
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
