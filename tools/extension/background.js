@@ -3,7 +3,7 @@ importScripts('note.js');
 const DEFAULTS = { repo: 'jsr6720/duly-noted-jsrowe', branch: 'main', token: '' };
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: 'note', title: 'Note this', contexts: ['selection', 'page'] });
+  chrome.contextMenus.create({ id: 'note', title: 'Duly Noted', contexts: ['selection', 'page'] });
 });
 
 const openForm = (tab) =>

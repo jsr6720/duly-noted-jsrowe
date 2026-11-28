@@ -5,7 +5,7 @@
   "description": "Quote + link + your take, committed straight to duly-noted.",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
   "host_permissions": ["https://api.github.com/*"],
-  "action": { "default_title": "Note this (⌥N)" },
+  "action": { "default_title": "Duly Noted (⌥N)" },
   "commands": {
     "_execute_action": { "suggested_key": { "default": "Alt+N" } }
   },
