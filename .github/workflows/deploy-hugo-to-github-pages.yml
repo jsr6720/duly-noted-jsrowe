@@ -31,8 +31,29 @@ defaults:
     shell: bash
 
 jobs:
+  # Weekly run only publishes if notes were committed since the last one.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.notes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: notes
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || \
+             [ -n "$(git log --since='8 days ago' --format=%h -- content/noted)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new notes this week; skipping deploy."
+          fi
+
   # Build job
   build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.128.0

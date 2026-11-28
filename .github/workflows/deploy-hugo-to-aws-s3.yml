@@ -17,9 +17,30 @@ permissions:
     id-token: write
 
 jobs:
-  build-and-deploy:
+  # Weekly run only publishes if notes were committed since the last one.
+  check:
     runs-on: ubuntu-latest
-    
+    outputs:
+      changed: ${{ steps.notes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: notes
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || \
+             [ -n "$(git log --since='8 days ago' --format=%h -- content/noted)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new notes this week; skipping deploy."
+          fi
+
+  build-and-deploy:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
