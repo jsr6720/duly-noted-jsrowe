@@ -3,8 +3,12 @@ name: Build and Deploy Hugo Site to S3
 on:
   push:
     branches:
-      - main  # or master, depending on your default branch name
-  workflow_dispatch:  # Allows manual triggering from GitHub UI
+      - main
+    paths-ignore:
+      - 'content/noted/**'  # new notes accrue quietly; they ship on the weekly run
+  schedule:
+    - cron: '0 13 * * 0'  # Sundays 13:00 UTC (8/9am Eastern)
+  workflow_dispatch:  # "Run workflow" button = publish now
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -13,9 +17,30 @@ permissions:
     id-token: write
 
 jobs:
-  build-and-deploy:
+  # Weekly run only publishes if notes were committed since the last one.
+  check:
     runs-on: ubuntu-latest
-    
+    outputs:
+      changed: ${{ steps.notes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: notes
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || \
+             [ -n "$(git log --since='8 days ago' --format=%h -- content/noted)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new notes this week; skipping deploy."
+          fi
+
+  build-and-deploy:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
